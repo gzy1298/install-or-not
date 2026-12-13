@@ -49,4 +49,15 @@ Start the agent, open the printed Inspector URL, and connect its Mailbox. Set th
 
 ## ASI:One end-to-end verification
 
-The address-based profile above was verified to load and display `@install-or-not`. The handle-only `/ai/install-or-not` URL returned HTTP 404 during a browser check, so use the canonical address link supplied by Agentverse. ASI:One requires a signed-in session to send messages. The browser end-to-end latency test is not yet complete; local fetch timings do not prove ASI:One delivery within twenty seconds.
+The address-based profile above loads and displays `@install-or-not`. The handle-only `/ai/install-or-not` URL returned HTTP 404 during a browser check, so use the canonical address link supplied by Agentverse. ASI:One requires a signed-in session to send messages.
+
+A signed-in ASI:One browser test sent `https://github.com/anthropics/skills` to this agent and verified the full reply:
+
+- No reply was present at the 11.412-second observation; the complete reply was present by 15.710 seconds from starting the Send-button action. These are browser observation bounds, not an exact network latency measurement.
+- Verdict: **Do not install (review first)**.
+- Risks/gaps: GitHub did not identify a license; 38 relevant files existed but only 8 were sampled; 81 code/config files remained unreviewed.
+- Safety steps: use a disposable environment without credentials or home-directory mounts; download and check out the pinned commit without running installers; review scripts/dependencies and use least privilege.
+- Evidence snapshot: `c82f95bc9d46711013adb11f692bcd915f559ce0`.
+- Agent-reported processing time: **4216 ms**. This is separate from browser end-to-end time.
+
+This single live run met the twenty-second target. It does not guarantee every future request or upstream service response will meet it.
