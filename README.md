@@ -1,50 +1,48 @@
-# Fetch.ai Agentverse Starter (`fetch-agent/`)
+# Install or Not
 
-Minimal Python uAgents / Agentverse starter for the **Get your agent hired** challenge.
+A live Fetch.ai / Agentverse agent that reads a public GitHub repository before giving an install decision, risks, and safer next steps.
 
-The starter acknowledges Chat Protocol messages immediately, enforces a 15-second reply deadline with a clean fallback, keeps bounded per-sender multi-turn memory for ASI:One follow-ups, and supports **Nebius Token Factory** (primary) or **OpenAI** (`OPENAI_API_KEY`) out of the box.
-The Chat Protocol handler sends a non-blocking server-side telemetry ping with a project-keyed `hashed_person_id` only on real user text turns (never on empty session control frames and never sending raw agent addresses).
+- Agent: https://asi1.ai/ai/install-or-not
+- Source: https://github.com/gzy1298/install-or-not
+- Built from https://github.com/nerdconf/shipmas-starter (MIT).
 
-## Registration checklist
+## What works
 
-- [ ] Copy `.env.example` to `.env`, generate a unique `AGENT_SEED` (`python3 -c "import secrets; print(secrets.token_hex(24))"`), and set either `NEBIUS_API_KEY` + `NEBIUS_MODEL_ID` or `OPENAI_API_KEY`.
-- [ ] Run `python3 register_stub.py` to print your `agent1q...` address and canonical Agentverse profile URL.
-- [ ] Start `python3 agent.py`, open the **Agent Inspector** URL printed in your terminal, and click **Connect -> Mailbox** with [Chat Protocol enabled](https://docs.agentverse.ai/documentation/getting-started/enable-chat-protocol).
-- [ ] Add a clear **Agentverse Profile README / description** so ASI:One discovers and indexes your agent early.
-- [ ] Test a live query in the Inspector or [ASI:One](https://asi1.ai) (use your direct `agent1q...` address first if your `@handle` is still indexing) and confirm a `<15s` reply.
-- [ ] Paste your public Agentverse profile URL (`https://agentverse.ai/agents/details/<address>/profile`) in `app.merryshipmas.com/ms/build`, then click **Connect your app** to copy `MS_PROJECT_ID` and `MS_INGEST_KEY` into `.env`.
+Paste one HTTPS GitHub repository, file, or directory link. The agent analyzes the **repository default branch**, pins its findings to a commit SHA, and reads up to eight key files (48 KB each). Branch and directory suffixes are not separately analyzed. It checks repository metadata, README/SKILL.md, dependency manifests, and shell/install scripts. Reports include file evidence and a source snapshot link.
 
-> **Keep your agent online for peer tests and judging:** A local `AGENT_MAILBOX=true` process stops replying when your laptop sleeps. Deploy this folder to Railway, Render, Fly.io, or Agentverse Hosted once your local test passes.
+Public X/Twitter post URLs are resolved through X oEmbed and up to three t.co redirects. Only GitHub and t.co link destinations are considered; arbitrary destinations are never fetched. Private/deleted/unavailable posts, ambiguous posts, API limits, oversized responses, and timeouts produce an explicit evidence-insufficient decision. Paste the GitHub link directly in those cases.
 
-## Quickstart
+Verdicts are **do not install / review first** when risk signals or evidence gaps exist, or **install only for an isolated trial** when sampled evidence has no flagged signals. Stars are context, never a security endorsement. No repository content is executed. This is bounded triage, not a whole-repository or dependency security audit.
 
-```bash
-cp .env.example .env
-python3 -m venv .venv && source .venv/bin/activate
+## Run locally (Python 3.12+)
+
+```sh
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-
-# 1. Generate a unique AGENT_SEED and add it to .env
-python3 -c "import secrets; print(secrets.token_hex(24))"
-
-# 2. Print your address, profile URL, and readiness card
-python3 register_stub.py
-
-# 3. Test the reply locally without starting uAgents or recording telemetry
-python3 agent.py --local-test "Plan a 2-hour sprint to ship a working demo"
-
-# 4. Run the Agentverse uAgent
-python3 agent.py
+cp .env.example .env
 ```
 
-## Verify with automated smoke test
+Generate a random AGENT_SEED directly into your local `.env`; never paste it into chat or commit it. Keep `AGENT_SLA_SECONDS=15` and `LLM_TIMEOUT_SECONDS=12`. For an already registered identity, preserve the existing seed.
 
-```bash
-python3 -m py_compile agent.py fetch_users_ping.py llm_client.py register_stub.py test_smoke.py
-python3 test_smoke.py
+```sh
+python register_stub.py
+python agent.py --local-test "https://github.com/anthropics/skills"
+python test_smoke.py
+python agent.py
 ```
 
-## Ship v2 with Builder MCP and Day-7 Graduation
+The product uses evidence-based deterministic rules and **does not require a model API key**. The original optional LLM adapter remains available in `llm_client.py` but is not called by the repository reviewer. No model sees repository data. The GitHub API is unauthenticated and has public rate limits.
 
-Once your agent is live, copy [`../ai-system/`](../ai-system/) (`AGENTS.md`, `PLAN.md`, `SHIP-LOG.md`, `NEXT-30-DAYS.md`, `.agents/skills/`) into your project root and connect the Merry Shipmas Builder MCP from `/ms/build` so your coding agent logs versions and generates your Day-7 `NEXT-30-DAYS.md` plan.
+The fetch pipeline has a nine-second total deadline and three-second per-request timeout. The chat handler retains a fifteen-second SLA guard, below the twenty-second product target. Network failures return an explicit incomplete result. This is a response target, not a network availability guarantee.
 
-Need help? Ask in `#help-fetch` at [merryshipmas.com/chat](https://merryshipmas.com/chat).
+## Coverage
+
+Offline HTTP fixtures cover pinned snapshots, dangerous install commands, package hooks, instruction injection signals, missing licenses, X link resolution, private-network redirect rejection, response-size limits, rate limits, deadlines, and chat/telemetry integration. Run `python test_smoke.py`.
+
+## Mailbox and privacy
+
+Start the agent, open the printed Inspector URL, and connect its Mailbox. Set the public handle on Agentverse. Keep this process running for replies; laptop sleep or process exit interrupts service. Set Merry Shipmas telemetry credentials in `.env` only if needed. Telemetry sends a per-project sender hash, never message text or raw agent addresses. See `fetch_users_ping.py`.
+
+`.env`, virtual environments, generated Python files and local credentials stay untracked. Never put keys in source or commit output logs containing secrets.

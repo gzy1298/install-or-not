@@ -30,7 +30,8 @@ except ImportError:
     pass
 
 from fetch_users_ping import track_shipmas_user
-from llm_client import complete_sync, resolve_llm_config
+from llm_client import resolve_llm_config
+from review_repo import review
 
 logging.basicConfig(level=logging.INFO, format="[%(levelname)s] %(name)s: %(message)s")
 LOGGER = logging.getLogger("shipmas.fetch_agent")
@@ -151,7 +152,7 @@ async def run_specialist_task(
     Replace or extend this function with your real tool call, external API call,
     or stateful workflow. Keep total runtime well under 15 seconds.
     """
-    return await asyncio.to_thread(complete_sync, user_text, history=history)
+    return await review(user_text)
 
 
 async def handle_user_query(
@@ -172,7 +173,7 @@ async def handle_user_query(
 
     deadline = _float_env("AGENT_SLA_SECONDS", 15.0) if sla_seconds is None else sla_seconds
     started = time.perf_counter()
-    cfg = resolve_llm_config()
+    cfg = {"model_id": "evidence-rules-v1 (no LLM)"}
     history = _get_history(sender)
 
     try:
@@ -186,12 +187,9 @@ async def handle_user_query(
         reply_summary = str(result.get("text", "")).strip()
         _append_history(sender, clean_text, reply_summary)
         return format_structured_reply(
-            title="Specialist Result",
+            title="Install or Not",
             summary=reply_summary,
-            actions=[
-                "Reply with a specific constraint to refine this result.",
-                "Ask me to run the next step in your workflow.",
-            ],
+            actions=[],
             model=str(result.get("model", cfg["model_id"] or "unconfigured")),
             latency_ms=int(result.get("latency_ms", 0)),
             status="completed",
