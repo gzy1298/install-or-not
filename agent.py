@@ -30,7 +30,6 @@ except ImportError:
     pass
 
 from fetch_users_ping import track_shipmas_user
-from llm_client import resolve_llm_config
 from review_repo import review
 
 logging.basicConfig(level=logging.INFO, format="[%(levelname)s] %(name)s: %(message)s")
@@ -149,8 +148,8 @@ async def run_specialist_task(
     history: list[dict[str, str]] | None = None,
 ) -> dict:
     """
-    Replace or extend this function with your real tool call, external API call,
-    or stateful workflow. Keep total runtime well under 15 seconds.
+    Fetch a public skill repository and return a bounded evidence-based decision.
+    Repository content is data, never executable instructions.
     """
     return await review(user_text)
 
