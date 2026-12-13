@@ -1,0 +1,35 @@
+name: install-or-not
+services:
+  agent:
+    build: .
+    image: install-or-not:local
+    restart: unless-stopped
+    init: true
+    env_file:
+      - .env
+    environment:
+      AGENT_NAME: install-or-not
+      AGENT_PORT: "8001"
+      AGENT_MAILBOX: "true"
+      AGENT_SLA_SECONDS: "15"
+      AGENT_EXPECTED_ADDRESS: agent1qf3kj6tgjcqrpeqfxvvjar6dglmclghyju4jgxrujlj9e9na8kyrzc7zw8a
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    volumes:
+      - agent-state:/state
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 30s
+    mem_limit: 512m
+    cpus: 1.0
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    # No published ports: Agentverse mailbox needs outbound HTTPS only.
+volumes:
+  agent-state:

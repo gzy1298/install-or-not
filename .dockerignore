@@ -1,0 +1,9 @@
+# Explicit allowlist: secrets and Git history never enter the build context.
+**
+!Dockerfile
+!requirements.lock
+!agent.py
+!review_repo.py
+!fetch_users_ping.py
+!llm_client.py
+!register_stub.py

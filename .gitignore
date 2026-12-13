@@ -9,3 +9,9 @@ __pycache__/
 dist/
 .DS_Store
 data/*.json
+
+# Private SDK state and deployment logs
+private_keys.json
+*_data.json
+state/
+*.log

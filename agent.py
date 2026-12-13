@@ -249,6 +249,10 @@ def create_uagent():
         mailbox=os.getenv("AGENT_MAILBOX", "true").lower() == "true",
     )
 
+    expected_address = os.getenv("AGENT_EXPECTED_ADDRESS", "").strip()
+    if expected_address and str(agent.address) != expected_address:
+        raise ValueError("Agent identity mismatch: preserve the registered seed before deployment.")
+
     chat_proto = Protocol(spec=chat_protocol_spec)
 
     @chat_proto.on_message(ChatMessage)

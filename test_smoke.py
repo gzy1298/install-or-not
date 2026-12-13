@@ -1,5 +1,5 @@
 import asyncio, base64, json, time, unittest
-from unittest.mock import patch
+from unittest.mock import patch, Mock
 import httpx
 import agent
 import review_repo as rr
@@ -79,6 +79,13 @@ class ReviewTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn('fallback_timeout',r)
         with patch('agent.track_shipmas_user') as ping: self.assertEqual(await agent.handle_user_query(' '),'')
         ping.assert_not_called()
+
+class DeploymentIdentityTests(unittest.TestCase):
+    def test_wrong_seed_identity_fails_before_startup(self):
+        import os
+        with patch.dict(os.environ, {'AGENT_SEED':'unit-test-fixture', 'AGENT_EXPECTED_ADDRESS':'registered-address'}), patch('uagents.Agent', return_value=Mock(address='different-address')):
+            with self.assertRaisesRegex(ValueError, 'identity mismatch'):
+                agent.create_uagent()
 
 class URLTests(unittest.TestCase):
     def test_validation(self):

@@ -61,3 +61,7 @@ A signed-in ASI:One browser test sent `https://github.com/anthropics/skills` to 
 - Agent-reported processing time: **4216 ms**. This is separate from browser end-to-end time.
 
 This single live run met the twenty-second target. It does not guarantee every future request or upstream service response will meet it.
+
+## Cloud deployment
+
+See [DEPLOY.md](DEPLOY.md) for the non-root Docker image, single-instance Compose service, private runtime configuration, identity check, cutover, and rollback. Deployment is prepared but not yet running on a cloud host.
