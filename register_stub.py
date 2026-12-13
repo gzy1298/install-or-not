@@ -1,13 +1,12 @@
 """
 Agentverse registration helper.
-Prints your agent1q... address, canonical Agentverse profile URL, optional @handle link,
+Prints your agent1q... address, canonical Agentverse profile URL, address-based ASI:One link,
 and readiness checks.
 """
 
 from __future__ import annotations
 
 import os
-from urllib.parse import quote
 
 try:
     from dotenv import load_dotenv
@@ -52,7 +51,8 @@ def main() -> None:
     print(f"Public profile URL: {profile_url}")
     if handle and handle != "your-agent-handle":
         print(f"ASI:One handle:     @{handle} (claim on Agentverse first)")
-        print(f"Direct ASI:One URL: https://asi1.ai/ai/{quote(handle, safe='')}")
+    if has_live_address:
+        print(f"Direct ASI:One URL: https://asi1.ai/ai/{address}")
     print("Review engine:      evidence-rules-v1 (no model API key required)")
     print(
         f"Shipmas telemetry:  {'READY' if (project_id and ingest_key) else 'MISSING MS_PROJECT_ID / MS_INGEST_KEY'}"

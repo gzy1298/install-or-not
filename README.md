@@ -2,7 +2,7 @@
 
 A live Fetch.ai / Agentverse agent that reads a public GitHub repository before giving an install decision, risks, and safer next steps.
 
-- Agent: https://asi1.ai/ai/install-or-not
+- Agent: https://asi1.ai/ai/agent1qf3kj6tgjcqrpeqfxvvjar6dglmclghyju4jgxrujlj9e9na8kyrzc7zw8a
 - Source: https://github.com/gzy1298/install-or-not
 - Built from https://github.com/nerdconf/shipmas-starter (MIT).
 
@@ -46,3 +46,7 @@ Offline HTTP fixtures cover pinned snapshots, dangerous install commands, packag
 Start the agent, open the printed Inspector URL, and connect its Mailbox. Set the public handle on Agentverse. Keep this process running for replies; laptop sleep or process exit interrupts service. Set Merry Shipmas telemetry credentials in `.env` only if needed. Telemetry sends a per-project sender hash, never message text or raw agent addresses. See `fetch_users_ping.py`.
 
 `.env`, virtual environments, generated Python files and local credentials stay untracked. Never put keys in source or commit output logs containing secrets.
+
+## ASI:One end-to-end verification
+
+The address-based profile above was verified to load and display `@install-or-not`. The handle-only `/ai/install-or-not` URL returned HTTP 404 during a browser check, so use the canonical address link supplied by Agentverse. ASI:One requires a signed-in session to send messages. The browser end-to-end latency test is not yet complete; local fetch timings do not prove ASI:One delivery within twenty seconds.
